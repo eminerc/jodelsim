@@ -218,6 +218,13 @@ header{position:absolute;top:var(--edge);left:var(--edge);right:var(--edge);just
 }
 
 #pilot{flex-wrap:wrap;max-width:calc(100vw - 2*var(--edge));row-gap:2px}
+@media (hover:hover) and (pointer:fine){
+ #ui.flying:not(.analysis) #pilot{position:relative;pointer-events:auto;opacity:0;transition:opacity .16s ease}
+ /* Keep the whole toolbar and the gap down to the screen edge hoverable. */
+ #ui.flying:not(.analysis) #pilot::after{content:"";position:absolute;inset:100% 0 auto;height:calc(var(--edge) + 1px)}
+ #ui.flying:not(.analysis,.captured) #pilot:is(:hover,:focus-within){opacity:1}
+ #ui.flying.captured:not(.analysis) #pilot,#ui.flying.captured:not(.analysis) #pilot button{pointer-events:none}
+}
 
 #ui.flying #dock{max-width:calc(100vw - 2*var(--edge))}
 #switches{pointer-events:auto;position:absolute;z-index:5;left:var(--edge);top:max(83px,10vh);
