@@ -1,0 +1,444 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Jodel • French Alps</title>
+<style>
+:root{--panel:rgba(23,24,25,.81);--ice:#cee6f4;--ink:#f5f5f2;--ghost:#ffffff24;--sub:#ccced0;--mono:"SF Mono",Menlo,monospace;--edge:clamp(14px,2vw,32px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:#161717;color:var(--ink);margin:0;overflow:hidden;font:14px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+button,input{font:inherit;color:inherit}
+button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;cursor:pointer;padding:0;font-weight:500;transition:background .15s,color .15s}
+button:hover{background:#ffffff19}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:1px}
+button:disabled{cursor:default}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+kbd{display:inline-block;font:500 10px/17px var(--mono);min-width:19px;padding:0 4px;text-align:center;border:1px solid #ffffff40;border-radius:5px;color:#f5f5f5d9}
+#game,#ui,#load{position:fixed;inset:0}
+#game{width:100%;height:100%;touch-action:none;cursor:default}
+#game:active{cursor:grabbing}#game.captured{cursor:none}
+#ui{pointer-events:none;background:linear-gradient(180deg,#0006,transparent 18%,transparent 74%,#0006)}
+#ui button,#ui input,#ui #langToggle,#drawer,#help,#crash{pointer-events:auto}
+#langToggle{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;cursor:pointer;font:600 11px/1 var(--mono);letter-spacing:.7px;color:var(--sub);transition:border-color .15s,background .15s}
+#langToggle:hover{border-color:#ffffff4d}
+#langToggle:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+#langToggle span{padding:6px 10px;border-radius:999px;transition:background .15s,color .15s}
+#langToggle span.on{background:var(--ink);color:#17191b}
+#ui:is(.flying,.scouting,.struck) #langToggle{display:none!important}
+.glass{background:var(--panel);backdrop-filter:blur(22px) saturate(.85);border:1px solid var(--ghost);box-shadow:0 4px 18px #0002;border-radius:13px}
+.micro,.mark small,#tag small{font:500 10px var(--mono);letter-spacing:1.45px;text-transform:uppercase}
+header,nav,#dock,.row,.mark{display:flex;align-items:center}
+header{position:absolute;top:var(--edge);left:var(--edge);right:var(--edge);justify-content:space-between;gap:12px}
+.mark{gap:13px;text-shadow:0 2px 8px #0009}
+.mark svg{width:61px;height:34px;filter:drop-shadow(0 1px 4px #0005);stroke:none;fill:currentColor}
+.mark h1{font-size:25px;margin:0;line-height:1;letter-spacing:-.8px;font-weight:530}
+.mark i{font:italic bold 1.08em Georgia,serif;margin-right:4px}
+.mark small{display:block;margin-top:6px;font-size:10px;letter-spacing:1.4px}
+
+#dock{position:absolute;left:50%;bottom:var(--edge);transform:translateX(-50%);flex-direction:column;gap:13px;width:max-content;max-width:100vw}
+.modes{padding:5px;gap:2px;max-width:96vw;flex-wrap:wrap;justify-content:center}
+.modes button{white-space:nowrap;font-weight:520;padding:0 13px;height:40px;font-size:13px;border-radius:9px}
+.modes button.active{background:#cee6f422;color:var(--ice)}
+
+.modes svg{width:17px}
+.row{gap:7px}
+
+#main #fly,#flyHere,#download,#retry{color:#191b1c;background:var(--ink);font-weight:600}
+#main #fly:hover,#flyHere:hover,#download:hover,#retry:hover{background:var(--ice)}
+
+:is(#fly,#flyHere) kbd{color:#313536;border-color:#19191940}
+#hint,#sceneryHint{display:flex;gap:18px;font-weight:500;font-size:12px;text-shadow:0 1px 3px #000,0 0 10px #0009;white-space:nowrap}
+#sceneryHint{order:3;display:block}
+#hint kbd,#sceneryHint kbd{background:#19191978;color:white;margin-right:6px}
+#hint b{font-weight:550;color:var(--ice)}
+#meter{padding:11px 16px;gap:15px;border-radius:24px}
+#separate{accent-color:var(--ice);cursor:pointer;width:min(190px,35vw);margin:0}
+#amt{color:var(--ice);font:12px var(--mono);min-width:32px;text-align:right}
+#tag{position:absolute;padding:12px 15px;border-radius:10px;max-width:min(264px,32vw);min-width:min(165px,34vw)}
+#tag small{font-size:9px;letter-spacing:1.25px;color:var(--ice)}
+#part{font-size:16px;font-weight:570;letter-spacing:-.25px;line-height:1.17;margin-top:5px}
+#desc{font-size:12px;line-height:1.45;color:#dedfdf;margin-top:5px}
+#leader{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 1px #000b);stroke:#ecf6ffe0;stroke-width:1.25}
+#cursor{position:absolute;left:50%;top:50%;width:21px;height:21px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #0008);background:radial-gradient(circle,white 0 1.4px,transparent 1.6px)}
+#cursor:before,#cursor:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,white 28%,transparent 28% 72%,white 72%) center / 100% 1.4px no-repeat}
+#cursor:after{transform:rotate(90deg)}
+#cursor.aimed{background:radial-gradient(circle,var(--ice) 0 2px,transparent 2.2px)}
+#drawer{position:absolute;right:var(--edge);top:calc(var(--edge) + 62px);bottom:calc(var(--edge) + 119px);width:min(316px,92vw);display:flex;flex-direction:column;padding:16px 8px 9px;overflow:hidden}
+#drawer.collection{width:min(374px,92vw);height:max-content;max-height:calc(100dvh - 2 * var(--edge) - 181px);bottom:auto}
+#drawer h2,#help h2{display:flex;justify-content:space-between;align-items:center;font-size:17px;letter-spacing:-.3px;margin:0 8px 12px}
+#close,#done{height:29px;width:29px;border:1px solid var(--ghost);border-radius:50%;font-size:13px}
+#search{background:#0003;border:1px solid var(--ghost);border-radius:8px;padding:9px 11px;margin:0 6px 10px;font-size:13px;cursor:text}
+#search::placeholder{color:#c2c4c5}
+#list{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
+#list button{justify-content:flex-start;text-align:left;width:100%;padding:9px;border-radius:8px;font-size:13px;gap:11px}
+#list button b{font:11px var(--mono);color:var(--ice);flex:none}
+#list button.active{background:#cee6f41f;color:var(--ice)}
+#list button strong{display:block;font-weight:560;font-size:14px}
+#list button small{display:block;font-size:12px;line-height:1.45;color:var(--sub);margin-top:3px}
+#list button i{width:6px;height:36px;flex:none;border-radius:3px;border:1px solid #ffffff33}
+#list .empty{margin:18px}
+#download{flex-shrink:0;margin:10px 5px 1px;height:38px;border-radius:8px;font-size:13px}
+#download:disabled{opacity:.7;cursor:wait}
+#drawer.collection :is(#search,#download){display:none}
+#drawer.collection #list button{display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:35px auto;column-gap:14px;row-gap:4px;padding:12px 10px}
+#drawer.collection #list button+button{margin-top:3px}
+#drawer.collection #list button b{grid-column:1;grid-row:2;align-self:start;text-align:center;text-transform:uppercase;font-size:9px;letter-spacing:1px;color:var(--sub)}
+#drawer.collection #list button i{grid-column:1;grid-row:1;width:42px;height:31px;border-radius:7px;place-self:center;display:grid;place-items:center;box-shadow:inset 0 1px 6px #0001}
+#drawer.collection #list button i:after{content:"";width:27px;height:23px;background:#fff;clip-path:polygon(50% 0,57% 8%,58% 31%,99% 42%,98% 54%,57% 49%,54% 80%,70% 84%,70% 93%,54% 91%,50% 100%,46% 91%,30% 93%,30% 84%,46% 80%,43% 49%,2% 54%,1% 42%,42% 31%,43% 8%)}
+#drawer.collection #list button>span{grid-column:2;grid-row:1/3;align-self:center}
+#drawer.collection #list button strong{letter-spacing:-.2px;font-size:15px}
+#drawer.collection #list button.active b{color:var(--ice)}
+#drawer.collection #list button.active strong:after{content:"✓";float:right;color:var(--ice);font-size:14px}
+#drawer.collection #list button:hover{background:#ffffff16}
+#drawer.collection #list button:focus-visible{outline-offset:-2px}
+@media(max-width:630px){
+ #drawer.collection{max-height:calc(100dvh - 230px)}
+ #drawer.collection #list button{column-gap:9px;padding:9px 7px}
+ #drawer.collection #list button small{font-size:11px}
+}
+@media(max-height:480px){
+ #drawer.collection{max-height:calc(100dvh - 16px);top:7px}
+ #drawer.collection #list button{padding:6px 8px}
+}
+#help{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(91vw,565px);max-height:90dvh;overflow-y:auto;background:#1a1a1bf2;padding:24px 27px;box-shadow:0 20px 90px #0007;overscroll-behavior:contain;z-index:6}
+#help h2{font-size:24px;margin:0}
+#help b{color:var(--ice)}#help b.micro{display:block;margin:22px 0 10px}
+#help p{line-height:1.62;margin:6px 0;color:#e6e8e9}
+#help kbd{margin-right:5px}
+#help footer{margin-top:20px;font-size:12px;line-height:1.55;color:var(--sub);border-top:1px solid var(--ghost);padding-top:16px}
+#help summary{font-size:13px;color:var(--ice);cursor:pointer;padding-bottom:10px}
+#help a{color:var(--ink)}
+#telemetry{position:absolute;top:var(--edge);left:50%;transform:translateX(-50%);padding:10px 6px;display:flex;align-items:center;font:500 17px var(--mono);border-radius:12px}
+#telemetry div{min-width:73px;text-align:center;border-right:1px solid var(--ghost);padding:0 10px}
+#telemetry div:last-child{border:0}
+#telemetry small{display:block;font:500 9px var(--mono);color:var(--ice);letter-spacing:1px;margin-bottom:4px}
+#status,#toast{font-size:12px;font-weight:500;line-height:1.45;padding:9px 16px;border-radius:20px;text-align:center;max-width:92vw}
+#toast{z-index:4;position:absolute;top:17%;left:50%;transform:translate(-50%,-50%);width:max-content}
+#route{position:absolute;bottom:var(--edge);right:var(--edge);white-space:pre;color:var(--ice);font:500 12px var(--mono);padding:11px 15px;border-radius:11px}
+.flying #status{position:fixed;left:50%;top:calc(var(--edge) + 69px);transform:translateX(-50%);width:max-content;max-width:84vw}
+.flying #dock{gap:10px}
+.flying #hint{gap:12px}
+.flying .modes button{height:34px;padding:0 10px;font-size:13px}
+#loads{z-index:1}
+#ui.analysis #dock{z-index:2;left:50%;transform:translateX(-50%);bottom:14px}
+#ui.analysis #pilot button:not(#freeze),#ui.analysis :is(#hint,#status),#ui.scouting :is(#main,#meter,#pilot,#hint,#telemetry,#status,.mark,#crash){display:none!important}
+#ui.scouting header{justify-content:flex-end}
+#ui.scouting #dock{left:50%;transform:translateX(-50%);align-items:center}
+#ui.scouting .viewTitle{display:block}
+.viewTitle{position:absolute;left:var(--edge);top:var(--edge);display:none;text-shadow:0 1px 7px #000a}
+.viewTitle strong{display:block;font-size:27px;font-weight:540;letter-spacing:-.7px}
+.viewTitle small{display:block;margin-top:6px}
+#ui.preflight :is(#hint,#status,#telemetry),#ui.preflight:not(.captured) #cursor{display:none}
+
+#ui.preflight #toast{top:auto;bottom:88px}
+#targetGuide{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;pointer-events:none;--dash:linear-gradient(#e3f4ff,#e3f4ff);--h:9px 1.5px;--v:1.5px 9px;filter:drop-shadow(0 1px 2px #000b)}
+#targetGuide:before{content:"";position:absolute;inset:0;background:var(--dash) top left / var(--h),var(--dash) top left / var(--v),var(--dash) top right / var(--h),var(--dash) top right / var(--v),var(--dash) bottom left / var(--h),var(--dash) bottom left / var(--v),var(--dash) bottom right / var(--h),var(--dash) bottom right / var(--v);background-repeat:no-repeat}
+#targetGuide[data-label]:after{content:attr(data-label);position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.1px;color:var(--ink);font-weight:520;white-space:nowrap;text-shadow:0 1px 3px #0008;background:rgba(21,22,23,.65);border-radius:6px;padding:4px 8px}
+#ui.struck :is(#dock,#telemetry,#cursor,#route,#tag){display:none!important}
+#crash{position:absolute;left:50%;bottom:var(--edge);transform:translateX(-50%);display:grid;grid-template-columns:auto auto;gap:5px 24px;padding:17px 21px;z-index:3;width:max-content;max-width:94vw}
+#crash h2{font-size:21px;letter-spacing:-.4px;font-weight:550;margin:0}
+#report{font-size:12px;letter-spacing:.2px;margin:0;color:var(--ice)}
+#crash .row{grid-row:1/3;grid-column:2}
+#crash button{padding:12px 15px;border-radius:8px;font-size:13px}
+#back{border:1px solid var(--ghost)}
+#load{display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 45% 35%,#292a2c,#101111);transition:opacity .45s}
+#load i{font:italic bold 42px Georgia,serif;letter-spacing:-1px}
+#load p{color:var(--sub)}
+#load div:after{content:"";display:block;margin:25px auto;width:110px;height:1px;background:var(--ice);animation:shimmer 1.3s ease infinite alternate}
+@keyframes shimmer{from{transform:scaleX(.24);opacity:.35}to{transform:scaleX(1);opacity:1}}
+@media(max-width:1210px){
+
+ #ui.flying .mark{display:none}.flying header{justify-content:flex-end}
+
+}
+@media(max-width:1110px){
+
+ #route{bottom:83px;right:12px;font-size:11px}
+}
+@media(max-width:1000px),(max-height:660px){
+ .flying #hint,#tour kbd{display:none}
+ .modes button{padding:0 9px}
+ #telemetry{left:var(--edge);transform:none;padding:8px 4px}
+ #telemetry div{min-width:61px;padding:0 7px}
+ .flying #status{top:calc(var(--edge) + 60px);max-width:94vw}
+
+ .mark h1{font-size:23px}
+
+}
+@media(max-width:870px){
+
+ #hint{font-size:12px;gap:11px}
+}
+@media(max-width:770px),(max-height:545px){
+ .mark svg,#sceneryHint,.modes kbd{display:none}
+ .mark h1{font-size:20px}.mark small{font-size:8px;letter-spacing:.9px}
+
+ #dock{bottom:12px;gap:8px}
+ #hudBottom{flex-wrap:wrap;justify-content:center;gap:5px}
+ .modes{padding:4px;gap:1px}
+ .modes button,.flying .modes button,#ui #pilot button{height:33px;padding:0 8px;font-size:12px}
+ #meter{padding:8px 12px}
+ #telemetry{font-size:13px;left:10px;padding:7px 1px}
+ #telemetry div{min-width:42px;padding:0 6px}
+ #telemetry small{font-size:8px}
+ #status{font-size:12px}
+ .flying #status{top:67px;padding:6px 10px}
+ #drawer{top:67px;bottom:137px}
+ #tag{padding:10px 12px;max-width:34vw}
+ #desc{font-size:11px}
+
+ #crash{display:block;bottom:12px}
+ #crash .row{margin-top:13px}
+}
+
+@media(max-width:630px){
+
+ #ui.flying #telemetry div:nth-child(4),#ui.flying #telemetry div:nth-child(2){display:none}
+ #drawer{bottom:165px}
+ #help{padding:19px}
+ #tag small{font-size:8px;letter-spacing:.5px}
+ #part{font-size:13px}#desc{display:none}
+ #ui #pilot button,#ui #tour button{font-size:11px;padding:0 6px}
+ #route{bottom:99px}
+ .viewTitle strong{font-size:21px}
+ .viewTitle small{font-size:8px}
+ .mark{min-width:0}.mark>div{min-width:0}
+ .mark h1,.mark small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #ui.scouting header{top:67px}
+}
+@media(max-width:415px){
+
+ .mark h1{font-size:18px}
+ #route{font-size:10px;right:7px}
+}
+@media(max-height:580px){#ui.preflight:not(.scouting) header{display:none}}
+@media(max-height:480px){
+ #drawer{top:7px;bottom:8px;z-index:5}
+ #hint{display:none}
+ #tag{padding:7px 10px}
+ #ui.preflight #toast{bottom:48px}
+ .viewTitle strong{font-size:20px}
+}
+
+#pilot{flex-wrap:wrap;max-width:calc(100vw - 2*var(--edge));row-gap:2px}
+
+#ui.flying #dock{max-width:calc(100vw - 2*var(--edge))}
+#switches{pointer-events:auto;position:absolute;z-index:5;left:var(--edge);top:max(83px,10vh);
+ width:min(352px,94vw);max-height:calc(100dvh - max(83px,10vh) - 106px);overflow:auto;
+ background:rgba(19,20,22,.91);padding:14px 15px 12px;font-size:12px;scrollbar-width:thin}
+#switches .switchTitle,#switches .powerRow,.engineData{display:flex;align-items:center;gap:10px}
+#switches .switchTitle strong{font-size:17px;letter-spacing:-.4px;font-weight:550}
+#engineState{margin-left:auto;color:#ced1d4;font-size:11px}
+#switches.bad #engineState{color:#ffa451}
+#switches .switchTitle button{color:#eee;width:38px;height:38px;border-radius:6px}
+.engineData{justify-content:space-between;padding:12px 0;margin:5px 0 8px;gap:2px;border-bottom:1px solid #ffffff26;color:#b5b9bd;font-size:10px}
+.engineData strong{display:block;font-size:11px;font-weight:550;color:#fff;font-variant-numeric:tabular-nums;margin-top:4px}
+.switchGrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+.switchGrid button{min-width:0;display:grid;grid-template-columns:auto 1fr;gap:3px 6px;text-align:left;position:relative;justify-content:start;border-radius:7px;padding:7px 8px;background:#ffffff08;font-size:12px}
+.switchGrid button:hover,.switchGrid button.using{background:#ffffff1f}
+.switchGrid button em{font:500 11px var(--mono);grid-column:1/3;color:#b2b7ba}
+.switchGrid button.engaged em{color:#e2f6ff}
+.switchGrid button.engaged em:before{content:"";display:inline-block;vertical-align:middle;width:5px;height:5px;border-radius:50%;margin-right:5px;background:#bce4ff}
+.switchGrid button kbd{position:absolute;top:6px;right:6px;opacity:.75;font-size:9px;min-width:15px;line-height:14px}
+#switches input{width:100%;margin:6px 0 10px;accent-color:#ff8a29;cursor:ew-resize}
+#switches .powerRow{margin:12px 6px 2px;justify-content:space-between}
+#switches output{font:500 12px var(--mono)}
+#engineNotice,#touchLabel{position:absolute;z-index:4;padding:8px 12px;max-width:92vw;border-radius:9px;font-size:12px}
+#engineNotice{bottom:115px;left:50%;transform:translateX(-50%);color:#ffb064;text-align:center;border-color:#ff953b99}
+#touchLabel{background:#161718eb;color:#fff7ee;white-space:nowrap;pointer-events:none}
+#ui .modes #guidance{font-weight:600}
+#ui :is(#switches,#touchLabel,#engineNotice)[hidden]{display:none}
+#ui:is(.analysis,.scouting,.struck) :is(#switches,#engineNotice,#touchLabel){display:none}
+@media(max-height:530px){#switches{top:5px;max-height:calc(100dvh - 97px)}}
+/* The three large actions stay in one place as the aircraft changes. */
+#ui #main,#ui #pilot,#ui #tour{display:flex;gap:5px;flex-wrap:nowrap;padding:6px;background:rgba(20,22,25,.93);border-radius:18px;box-shadow:0 6px 24px #0004}
+#ui #main button,#ui #pilot button,#ui #tour button{height:52px;font-size:17px;font-weight:570;letter-spacing:-.25px;padding:0 19px;border-radius:12px;gap:11px}
+#ui #main button{height:58px;font-size:20px;padding:0 24px}
+#ui #main #fly{min-width:136px}
+#ui #main kbd{display:inline-block;border:1px solid #ffffff52;border-radius:7px;font:550 15px/25px -apple-system,BlinkMacSystemFont,sans-serif;color:inherit;min-width:27px}
+#ui #main #fly kbd{border-color:#19191950}
+#ui #baseBtn svg{width:21px;height:21px}
+#ui #pilot #controlsBtn.active,#ui #pilot #skip:hover,#ui #pilot #guided{background:#f4f5f5;color:#18191c}
+#ui #pilot #skip{background:#ffffff20}
+#ui #pilot #skip:hover{background:#ffffff36;color:white}
+#ui #pilot kbd,#ui #tour kbd{display:none}
+#ui #pilot #skip kbd{display:inline-block;font:550 14px/22px -apple-system,BlinkMacSystemFont,sans-serif;min-width:23px;border-radius:6px;color:inherit;border-color:#ffffff6b}
+#ui #hint{color:#fff;font-size:16px;font-weight:540;letter-spacing:-.12px;text-shadow:0 2px 6px #000,0 1px 4px #000}
+#ui #hint:empty{display:none}
+#ui:not(.flying) #status{display:none}
+#ui #status,#ui #toast{font-size:16px;background:#151719e6;border-radius:12px;padding:11px 17px}
+#ui #status.landed{color:#dcffed;background:#102922ee;border-color:#b7ffda61}
+#ui .mark small{font:500 16px/1.25 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:0;text-transform:none;color:#fff;text-shadow:0 1px 5px #000}
+#ui .mark{filter:drop-shadow(0 2px 9px #0008)}
+#ui #tag{background:#121417eb}
+#ui #tag small{font-size:11px}#ui #part{font-size:19px}#ui #desc{font-size:15px}
+#ui #meter .micro,#ui #amt{font:500 16px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:0;text-transform:none;color:#fff}
+#ui #meter{padding:11px 20px;background:#141618ed}
+#ui #separate{min-height:25px}
+#ui #telemetry{background:#121418e8;font-size:20px}
+#ui #telemetry small{font-size:12px;letter-spacing:.5px}
+#ui #engineNotice{display:flex;gap:12px;align-items:center;background:#211a15f5;color:#ffb16c;font-size:16px}
+#ui #engineNotice button{padding:10px 14px;background:#ff922f;color:#180e01;border-radius:8px;white-space:nowrap}
+#ui #switches{background:#141618f5;border-radius:17px;padding:12px 16px}
+#ui #switches .switchTitle strong{font-size:20px}
+#ui #switches #engineState,#ui #switches .engineData,#ui #switches .engineData strong{font-size:13px}
+#ui #switches .switchTitle button{font-size:18px;background:#ffffff15}
+#ui .switchGrid button{font-size:15px;min-height:50px;background:#ffffff0c;padding:6px 9px}
+#ui .switchGrid em{font-size:13px}
+#ui .switchGrid kbd{font-size:11px;top:8px;right:8px}
+#ui .switchGrid button.using,#ui .switchGrid button:hover,#ui .switchGrid button.next{background:#ff8a2828;box-shadow:inset 0 0 0 2px #ff922e}
+#ui #switches .powerRow,#ui #switches output{font-size:15px}
+#ui .resets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+#ui .resets button{background:#ffffff18;min-height:42px;font-size:15px;border-radius:9px}
+#ui .resets button:hover,#ui .resets button.fault{color:#141414;background:white}
+#ui #switches input{height:24px}
+#ui #crash button{font-size:16px;min-height:48px}
+#ui #startCard .phase{font-size:13px}
+#ui #startCard p{font-size:17px}
+#ui #startCard button{font-size:18px;min-height:48px;padding:8px 20px 8px 13px}
+#ui #startCard button kbd{width:29px;height:29px;font-size:16px}
+#ui #startCard button:disabled{padding-inline:20px}
+#ui #touchLabel{font-size:15px}
+@media(max-height:850px){
+ #ui #switches{top:62px;max-height:calc(100dvh - 150px)}
+ #ui #switches .switchGrid button{min-height:44px;padding:5px 8px}
+ #ui #switches input{margin:3px 0}
+}
+@media(max-width:730px){
+ #ui #main,#ui #pilot,#ui #tour{max-width:96vw;gap:3px;padding:4px;border-radius:14px}
+ #ui #pilot,#ui #tour{flex-wrap:wrap}
+ #ui #main button,#ui #pilot button,#ui #tour button{height:44px;padding:0 11px;font-size:15px;gap:6px;border-radius:10px}
+ #ui #main #fly{min-width:0}
+ #ui #main kbd{min-width:21px;font-size:13px;line-height:20px}
+ #ui #baseBtn svg{display:none}
+ #ui #hint,#ui #toast,#ui #status{font-size:14px;max-width:95vw}
+ #ui #switches{top:64px;left:50%;transform:translateX(-50%);max-height:calc(100dvh - 191px)}
+ #ui .mark small{font-size:14px}
+ #ui #startCard p{font-size:14px}
+ #ui #startCard .phase{font-size:11px}
+ #ui #startCard button{font-size:16px;min-height:43px}
+ #ui #tag{max-width:47vw}
+ #ui #part{font-size:16px}
+ #ui #engineNotice{bottom:127px}
+ #ui .switchGrid kbd{display:none}
+}
+@media(max-width:415px){
+ #ui #pilot button,#ui #main button{padding:0 8px;font-size:14px}
+ #ui #main button{gap:4px}
+ #ui #pilot button{font-size:14px;padding-inline:7px}
+ #ui #telemetry{font-size:16px}
+ #ui #telemetry small{font-size:10px}
+}
+@media(max-height:540px){
+ #ui #switches{top:5px;max-height:calc(100dvh - 85px)}
+ #ui #hint{display:none}
+ #ui #startCard p{font-size:13px}
+ #ui #startCard button{min-height:35px;font-size:14px;padding-block:3px}
+ #ui #main button,#ui #pilot button{height:41px}
+}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui" hidden>
+<header><div class="mark"><svg aria-hidden="true" viewBox="0 0 92 48"><path d="M1 10h25l2 6H6Zm9 10h19l3 6H15Zm9 10h14l5 6H24Zm47-20h25l-5 6H64Zm-3 10h19l-5 6H60Zm-4 10h14l-5 6H54Z"/><circle cx="46" cy="23" r="16.2" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="46" cy="23" r="8.2"/></svg>
+<div><h1><i>Jodel</i> <span id="markName">D.9 Bébé</span></h1><small id="markSub">F-PBZA &nbsp; / &nbsp; Chamonix</small></div></div>
+<div id="langToggle" class="glass" role="switch" aria-checked="false" aria-label="Français" tabindex="0" title="Switch language · Passer en français"><span data-lang="en" class="on">EN</span><span data-lang="fr">FR</span></div>
+</header>
+<div class="viewTitle"><strong id="viewTitle"></strong><small class="micro" id="viewType">French Alps &nbsp; / &nbsp; Scenic view</small></div><div id="route" class="glass" hidden></div><div id="telemetry" class="glass" hidden></div>
+<svg id="leader" hidden><path id="link"/></svg>
+<div id="cursor" hidden></div><div id="targetGuide" hidden></div>
+<div id="tag" class="glass" hidden><small id="number"></small><div id="part"></div><div id="desc"></div></div>
+<div id="toast" class="glass" hidden></div>
+<div id="engineNotice" class="glass" role="status" hidden><span></span><button id="repairNow">Reset engine</button></div><div id="touchLabel" class="glass" hidden></div>
+<div id="status" class="glass" role="status" hidden></div>
+<div id="dock">
+<div id="sceneryHint" hidden></div>
+
+<div class="row glass" id="meter" hidden><span class="micro">Separation</span><input type="range" min="0" max="100" id="separate" aria-label="Part separation"><span id="amt">100%</span></div>
+<div id="hudBottom" class="row"><nav class="glass modes" id="main">
+<button id="fly" aria-keyshortcuts="E" aria-label="Fly"><span id="flyName" hidden></span><span id="flyLabel">Fly</span><kbd>E</kbd></button>
+<button id="tear" aria-keyshortcuts="X"><span id="tearName">Teardown</span><kbd>X</kbd></button>
+<button id="baseBtn"><svg viewBox="0 0 24 24"><path d="M20 10c0 4.4-8 12-8 12S4 14.4 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span id="baseLabel">Set base</span></button>
+</nav>
+<nav class="glass modes" id="tour" hidden><button id="flyHere" hidden><span id="flyHereLabel">Fly here</span><kbd>5</kbd></button><button id="glide">Glide<kbd>G</kbd></button><button id="nextAlps"><span id="nextAlpsLabel">Next view</span><kbd>N</kbd></button><button id="season">To summer<kbd>3</kbd></button><button id="reopen"><span id="reopenLabel">Map</span><kbd>V</kbd></button><button id="return"><span id="returnLabel">Return</span><kbd id="backKey">Esc</kbd></button></nav>
+<nav class="glass modes" id="pilot" hidden>
+<button id="skip" aria-keyshortcuts="K" hidden><span id="skipLabel">Skip setup</span><kbd>K</kbd></button>
+<button id="guidance" title="Turn off the checklist">Unguided</button>
+<button id="cam">Chase</button>
+<button id="pause">Pause</button>
+<button id="guided" hidden>Recenter</button>
+<button id="controlsBtn" aria-expanded="false" aria-controls="switches">Controls</button>
+<button id="exit">Hangar</button>
+<button id="freeze" hidden>Leave physics</button>
+</nav></div>
+<div id="hint" aria-live="polite"></div></div>
+<section id="drawer" class="glass" hidden><h2><span id="drawerTitle">Aircraft parts</span><button id="close" aria-label="Close list">✕</button></h2><input id="search" type="search" placeholder="Find a part" aria-label="Find an aircraft part"><div id="list"></div><button id="download" class="row" title="Save the selected model with its teardown animation"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Save aircraft · GLB</span></button></section>
+<section class="glass" id="help" hidden>
+<h2>Flight notes<button id="done" aria-label="Close help">✕</button></h2>
+<b class="micro">01 &nbsp; In the hangar</b>
+<p>The D.112 Club is on the left, the blue D.9 Bébé in the centre and the D.120 Paris–Nice on the right. Click one to select it. You’ll see its name at the top left. You can also use the crosshair while walking.</p>
+<p>Press <kbd>E</kbd> to enter the cockpit and start the guided checks, <kbd>K</kbd> to skip setup on the runway or <kbd>5</kbd> to start in the air.</p>
+<p>Click <b>Set base</b> and click any location on the list or map to move your hangar and runway there. Courchevel and Albertville are modelled airfields. The other locations use virtual runways. To change bases during setup, press <kbd>4</kbd>.</p>
+<p>Click an empty spot on the floor or start walking, then move the mouse to look around. Press <kbd>Tab</kbd> or <kbd>Esc</kbd> for the cursor. Click a part to inspect it, move the mouse to orbit, then click again to return.</p>
+<p><kbd>W A S D</kbd> Move &nbsp; <kbd>Shift</kbd> Run &nbsp; <kbd>F</kbd> Crouch &nbsp; <kbd>L</kbd> Mouse lock</p>
+<p><kbd>B</kbd> Fleet &nbsp; <kbd>I</kbd> Parts &nbsp; <kbd>1</kbd> Walk &nbsp; <kbd>Esc</kbd> Back</p>
+<b class="micro">02 &nbsp; Teardown</b><p><kbd>X</kbd> Separate the aircraft under the crosshair or the one selected in Fleet. Press B to choose another aircraft in Fleet to switch while the parts are separated. Press X again to reassemble. Adjust the slider to see the assemblies move apart. Turn with the mouse or start walking through the layers. Use Tab to adjust the slider. Use the parts list for pieces inside a shell. The save button in that list exports the selected plane and teardown animation as a GLB file.</p>
+<b class="micro">03 &nbsp; Guided start</b>
+<p>Click <b>Fly</b> or press <kbd>E</kbd> in the hangar to begin. The next control glows orange. Watch the pilot move it when you press E. Click the action or press <kbd>E</kbd> or <kbd>Enter</kbd> to continue. With mouse look on, click anywhere in the scene. Use <kbd>F</kbd> to recenter the camera, <kbd>E</kbd> when prompted to speed up warm-up or <kbd>K</kbd> to skip setup.</p>
+<p>The guide magnifies the gauges and follows the pilot’s hand to each control. The D.112 sequence uses the electric start procedure for F-PIID. The D.9 and D.120 use adapted checks. You can still operate other controls.</p>
+<b class="micro">Free controls and simulated failures</b>
+<p>In the cockpit, choose <b>Unguided</b> or press <kbd>G</kbd> in the hangar for a cold cockpit without the checklist. Switch between guided and unguided during setup. Press <kbd>I</kbd> to show every working control. Click switches and knobs directly or use the list. Click the throttle or trim to increase, Shift-click to decrease. Drag the throttle slider for finer changes. Click a gauge to inspect it and press <kbd>F</kbd> to return.</p>
+<p><kbd>O</kbd> Battery isolator &nbsp; <kbd>Y</kbd> Battery &nbsp; <kbd>N</kbd> Alternator &nbsp; <kbd>U</kbd> Fuel &nbsp; <kbd>J</kbd> Primer &nbsp; <kbd>G</kbd> Cycle magnetos &nbsp; <kbd>9</kbd> Starter &nbsp; <kbd>B</kbd> Parking brake &nbsp; <kbd>T</kbd> Harness &nbsp; <kbd>Z</kbd> Canopy if fitted &nbsp; <kbd>6</kbd> Carb heat &nbsp; <kbd>7</kbd> Altimeter</p>
+<p>In either mode, switches work out of sequence. Propeller thrust can move the aircraft before checks finish. Cold revving, overspeed, overheating and starter abuse can damage the simulated engine. Running off the far end at speed can cause a crash. In <b>Controls</b>, <b>Reset engine</b> or <kbd>Backspace</kbd> leaves the aircraft in place with the same fuel and a cold engine. <b>Reset setup</b> or <kbd>Shift R</kbd> restores the whole plane at its runway. <kbd>R</kbd> returns to the hangar.</p>
+<b class="micro">04 &nbsp; Simulation controls</b>
+<p>After releasing the parking brake, hold <kbd>W</kbd> for takeoff power. Stay on the centreline of your selected runway. At the rotation cue, pull back with <kbd>↓</kbd> and ease off as you lift away. Monitor the airspeed and the terrain ahead.</p>
+<p>For landing practice, press <kbd>8</kbd> in the hangar. Hold <kbd>S</kbd> to begin your descent. Keep the wings level, hold <kbd>↓</kbd> briefly to raise the nose just before touchdown and hold <kbd>Space</kbd> to brake. Press <kbd>B</kbd> to park once stopped.</p>
+<p><kbd>A D</kbd> Steer / bank &nbsp; <kbd>Q E</kbd> Rudder &nbsp; <kbd>↑ ↓</kbd> Pitch</p>
+<p><kbd>W S</kbd> Power &nbsp; <kbd>[ ]</kbd> Trim &nbsp; <kbd>Space</kbd> Wheel brakes</p><p><kbd>6</kbd> Carb heat</p>
+<p><kbd>C</kbd> Cockpit / chase &nbsp; <kbd>P</kbd> Pause &nbsp; <kbd>R</kbd> Reset to hangar</p>
+<p><kbd>X</kbd> Freeze and orbit. The vectors and equations show simulated forces at that instant. Flow lines illustrate direction and deflection. <kbd>Enter</kbd> shows the detailed calculations.</p>
+<p>After a high-speed impact the camera follows the wreckage. Press <kbd>Enter</kbd> to retry the same start, <kbd>5</kbd> to start airborne or <kbd>R</kbd> to return to the hangar.</p>
+<b class="micro">05 &nbsp; Alpine views</b><p><kbd>2</kbd> Open the mountain camera above Courchevel. Your aircraft stays in place. Click the scene for mouse look, then move with WASD, adjust height with Q and E, hold Shift for speed or scroll to zoom. G starts a glide. N changes the viewpoint. Choose Fly here or press 5 to take control above the current site and fly in the direction you are looking. This replaces any flight on hold. The camera follows terrain height and can pass through scenery. Press 2 again to return.</p>
+<p><kbd>3</kbd> Switch between snow season and summer. This also works in flight. Snow is concentrated at higher elevations.</p>
+<p><kbd>V</kbd> View the map. Choose Track in flight to show a direct bearing and distance after the startup checks. It does not account for terrain. Explore a landmark with a separate camera while your aircraft stays put. Drag to orbit, scroll to zoom, then <kbd>Esc</kbd> to return.</p>
+<p><kbd>H</kbd> Hide interface &nbsp; <kbd>M</kbd> Sound &nbsp; <kbd>?</kbd> Notes</p>
+<footer><details open><summary>Model and map limits</summary>For virtual exploration only. Unsuitable for flight training or navigation. The D.9, D.112 and D.120 models share a D.112 airframe design with adapted geometry, liveries and engine data. Internal parts and flight behaviour are simplified. Individual builds differ. Aircraft loads, thermal response, control derivatives and failure thresholds are estimates.<br><br>
+The map covers 131.072 km on each side in Lambert-93. One world unit equals one metre horizontally and vertically. Elevations are resampled at 32 m and locally at 8 m, with lower detail in the distance. Orthophoto detail varies by location. Courchevel runway 04 uses a smoothed grade with an illustrative apron and airport buildings. The hangar and custom airstrips are simulator additions. Terrain is levelled locally. Near Albertville the buildings follow mapped footprints with estimated roofs and facades. Tree placement is approximate. Several mountain areas include mapped chalet footprints and lift routes. Architecture, equipment, seasonal snow and individual trees are illustrative. Distant settlements and woods use imagery.</details><br>
+<details><summary>How the simulator works</summary>Flight runs at 120 steps per simulated second using an accumulator, with quaternion attitude, air-relative velocity, density variation, ground effect and a lift and drag polar. Contact checks sweep nose, tail and wing points against terrain and obstacle boxes. Local map features use spatial queries. The force cards sample the same state as the integrator. The visual flow field is illustrative.<br><br>
+WebGL 2 draws a linear HDR scene with physically based GGX materials, image-based lighting, a local reflection probe, PCF shadows with depth and normal bias, screen-space ambient occlusion in the hangar, anisotropic mipmaps, MSAA where supported, ACES tone mapping and sRGB output. The depth buffer uses logarithmic depth for long views. Terrain detail follows the viewer, with additional aerial imagery loaded locally near featured sites. Horizon shading is precomputed from the elevation grid.<br><br>
+The stall and rotation behaviour follows a simplified aerodynamic model. Actual speeds, performance and loads can differ from published figures. All controls apply only to this simulation.</details>
+<details><summary>Aircraft, aerodynamics and textures</summary><div id="refs"></div></details>
+<details><summary>Geography and imagery credits</summary>
+<a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank">Copernicus DEM GLO-30</a><br>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.<br><br>
+© IGN, <a href="https://geoservices.ign.fr/bdortho" target="_blank">BD ORTHO</a> and <a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO" target="_blank">BD TOPO</a> via Géoplateforme, accessed 24 December 2026, <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" target="_blank">Licence Ouverte 2.0</a>. Imagery and vectors have been reprojected, resampled and combined.<br><br>
+<a href="https://cloudless.eox.at" target="_blank">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>. Adapted to cover international edges.<br><br>
+© IGN <a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI" target="_blank">RGE ALTI</a>, Licence Ouverte 2.0, resampled at 8 m in two resort areas. Tree cover, built land and water masks from <a href="https://doi.org/10.5281/zenodo.7254221" target="_blank">Zanaga et al. (2022), ESA WorldCover 10 m 2021 v200</a>, CC BY 4.0. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.<br><br>
+Data from <a href="https://openskidata.org/" target="_blank">OpenSkiData / OpenSkiMap.org</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL), Skimap.org, Who's On First, © Mapterhorn. Simplified ski runs and lift routes are available under ODbL in lifts-data.json in the source archive.<br><br>
+<a href="https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/Atlas-VAC/PDF_AIPparSSection/VAC/AD/AD-2.LFKA.pdf" target="_blank">French SIA · Albertville LFKA visual chart</a>
+<a href="https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_24_DEC_2026/Atlas-VAC/PDF_AIPparSSection/VAC/AD/AD-2.LFLJ.pdf" target="_blank">French SIA · Courchevel LFLJ visual chart</a></details>
+</footer></section>
+<div id="crash" class="glass" hidden><h2 id="cause"></h2><p id="report"></p><div class="row"><button id="retry">Cold start</button><button id="back">Hangar · R</button></div></div></div>
+<div id="load"><div><i>Jodel</i><p class="micro" id="loading">Hangar &nbsp; / &nbsp; French Alps</p></div></div>
+<script>window.onerror=(msg)=>{let n=document.getElementById('loading');if(n)n.innerText=msg}</script>
+<script defer src="./assets/app-TKLASGNG.js"></script></body></html>
+<!--
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
